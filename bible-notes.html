@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bible Study Notes</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+    background: #fff;
+    color: #1c1c1e;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+  }
+
+  /* ── Sidebar ───────────────────────────────────────────────── */
+  #sidebar {
+    width: 220px;
+    min-width: 220px;
+    background: #f2f2f7;
+    border-right: 1px solid #e5e5ea;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  #sidebar-header {
+    padding: 16px 14px 8px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #1c1c1e;
+  }
+
+  #nav-views {
+    display: flex;
+    flex-direction: column;
+    padding: 0 8px 4px;
+  }
+
+  .nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    color: #3a3a3c;
+    border: none;
+    background: none;
+    text-align: left;
+    width: 100%;
+  }
+  .nav-btn:hover { background: #e5e5ea; }
+  .nav-btn.active { background: #e5e5ea; color: #FF9500; }
+  .nav-btn svg { flex-shrink: 0; }
+
+  #sidebar-divider {
+    height: 1px;
+    background: #e5e5ea;
+    margin: 4px 0;
+  }
+
+  #sidebar-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 0 8px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 14px 4px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #8e8e93;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .section-header .chevron {
+    transition: transform 0.2s;
+    margin-left: auto;
+  }
+  .section-header.collapsed .chevron { transform: rotate(-90deg); }
+
+  .book-list { overflow: hidden; }
+  .book-list.collapsed { display: none; }
+
+  .book-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 14px 5px 20px;
+    font-size: 13px;
+    cursor: pointer;
+    border-radius: 0;
+    color: #3a3a3c;
+  }
+  .book-item:hover { background: #e5e5ea; }
+  .book-item.active { background: #e5e5ea; color: #FF9500; font-weight: 600; }
+
+  .count-badge {
+    font-size: 11px;
+    color: #8e8e93;
+    background: #d1d1d6;
+    border-radius: 8px;
+    padding: 1px 6px;
+    min-width: 20px;
+    text-align: center;
+  }
+
+  /* ── Note List ─────────────────────────────────────────────── */
+  #note-list-panel {
+    width: 260px;
+    min-width: 260px;
+    border-right: 1px solid #e5e5ea;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #fafafa;
+  }
+
+  #list-header {
+    padding: 12px 12px 8px;
+    border-bottom: 1px solid #e5e5ea;
+  }
+
+  #list-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1c1c1e;
+    margin-bottom: 8px;
+  }
+
+  #search-bar {
+    display: flex;
+    align-items: center;
+    background: #e5e5ea;
+    border-radius: 8px;
+    padding: 5px 8px;
+    gap: 6px;
+  }
+
+  #search-input {
+    border: none;
+    background: none;
+    outline: none;
+    font-size: 13px;
+    color: #1c1c1e;
+    width: 100%;
+  }
+  #search-input::placeholder { color: #8e8e93; }
+
+  #new-note-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 8px 12px 0;
+    padding: 8px;
+    background: #FF9500;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  #new-note-btn:hover { background: #e6860a; }
+
+  #notes-list {
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  .note-item {
+    padding: 10px 12px;
+    border-bottom: 1px solid #e5e5ea;
+    cursor: pointer;
+  }
+  .note-item:hover { background: #f2f2f7; }
+  .note-item.active { background: #FFF5E0; }
+
+  .note-item-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1c1c1e;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 2px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .note-star-inline {
+    color: #FF9500;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  .note-item-meta {
+    font-size: 11px;
+    color: #8e8e93;
+    margin-bottom: 3px;
+  }
+
+  .note-item-book {
+    font-size: 11px;
+    color: #FF9500;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+
+  .note-item-ref {
+    font-size: 11px;
+    color: #FF9500;
+    margin-bottom: 3px;
+  }
+
+  .note-item-body {
+    font-size: 12px;
+    color: #6c6c70;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 4px;
+  }
+
+  .note-item-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+
+  .pill-small {
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 10px;
+    font-weight: 500;
+  }
+
+  /* ── Editor ────────────────────────────────────────────────── */
+  #editor-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #fff;
+  }
+
+  #editor-toolbar {
+    display: flex;
+    align-items: center;
+    padding: 10px 20px;
+    border-bottom: 1px solid #e5e5ea;
+    gap: 10px;
+  }
+
+  #editor-title {
+    flex: 1;
+    font-size: 22px;
+    font-weight: 700;
+    border: none;
+    outline: none;
+    color: #1c1c1e;
+    background: transparent;
+  }
+  #editor-title::placeholder { color: #c7c7cc; }
+
+  #star-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 22px;
+    color: #c7c7cc;
+    padding: 0 4px;
+    line-height: 1;
+  }
+  #star-btn.active { color: #FF9500; }
+
+  #delete-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #8e8e93;
+    padding: 4px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+  }
+  #delete-btn:hover { background: #f2f2f7; color: #ff3b30; }
+
+  #editor-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px;
+  }
+
+  #editor-ref-section {
+    margin-bottom: 12px;
+  }
+
+  .ref-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #8e8e93;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+
+  #ref-dropdowns {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .ref-select {
+    font-size: 13px;
+    padding: 5px 8px;
+    border: 1px solid #e5e5ea;
+    border-radius: 8px;
+    background: #f2f2f7;
+    color: #1c1c1e;
+    outline: none;
+    cursor: pointer;
+  }
+  .ref-select:focus { border-color: #FF9500; }
+
+  #ref-display {
+    font-size: 13px;
+    font-weight: 600;
+    color: #FF9500;
+    margin-top: 6px;
+    min-height: 18px;
+  }
+
+  #editor-themes-section {
+    margin-bottom: 14px;
+  }
+
+  #theme-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .theme-pill {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    font-weight: 500;
+    transition: opacity 0.15s;
+    user-select: none;
+  }
+  .theme-pill.inactive { opacity: 0.4; }
+  .theme-pill:hover { opacity: 1; }
+
+  #modified-date {
+    font-size: 11px;
+    color: #8e8e93;
+    margin-bottom: 10px;
+  }
+
+  #editor-textarea {
+    width: 100%;
+    min-height: 280px;
+    border: none;
+    outline: none;
+    font-family: inherit;
+    font-size: 15px;
+    color: #1c1c1e;
+    resize: none;
+    background: transparent;
+    line-height: 1.6;
+  }
+  #editor-textarea::placeholder { color: #c7c7cc; }
+
+  /* ── Empty state ───────────────────────────────────────────── */
+  #empty-state {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #c7c7cc;
+    gap: 10px;
+  }
+  #empty-state svg { opacity: 0.3; }
+  #empty-state p { font-size: 15px; }
+
+  /* ── Scrollbar ─────────────────────────────────────────────── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #d1d1d6; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════ SIDEBAR ═══════════════════════════ -->
+<aside id="sidebar">
+  <div id="sidebar-header">📖 Bible Notes</div>
+
+  <div id="nav-views">
+    <button class="nav-btn active" data-view="books" onclick="switchView('books')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      Books
+    </button>
+    <button class="nav-btn" data-view="themes" onclick="switchView('themes')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      Themes
+    </button>
+    <button class="nav-btn" data-view="favourites" onclick="switchView('favourites')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      Favourites
+    </button>
+  </div>
+
+  <div id="sidebar-divider"></div>
+
+  <div id="sidebar-scroll">
+    <!-- Books view -->
+    <div id="view-books">
+      <div class="section-header" onclick="toggleSection('ot')" role="button" aria-expanded="true" aria-controls="ot-list">
+        <span class="chevron" aria-hidden="true">▾</span> Old Testament
+      </div>
+      <div class="book-list" id="ot-list"></div>
+
+      <div class="section-header" style="margin-top:4px" onclick="toggleSection('nt')" role="button" aria-expanded="true" aria-controls="nt-list">
+        <span class="chevron" aria-hidden="true">▾</span> New Testament
+      </div>
+      <div class="book-list" id="nt-list"></div>
+    </div>
+
+    <!-- Themes view -->
+    <div id="view-themes" style="display:none">
+      <div class="section-header" style="cursor:default">Themes</div>
+      <div id="theme-nav-list"></div>
+    </div>
+
+    <!-- Favourites view (no extra sidebar content needed) -->
+    <div id="view-favourites" style="display:none"></div>
+  </div>
+</aside>
+
+<!-- ══════════════════════════ NOTE LIST ══════════════════════════ -->
+<section id="note-list-panel">
+  <div id="list-header">
+    <div id="list-title">All Books</div>
+    <div id="search-bar">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8e8e93" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="search-input" type="text" placeholder="Search" oninput="onSearch()">
+    </div>
+    <button id="new-note-btn" onclick="newNote()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      New Note
+    </button>
+  </div>
+  <div id="notes-list"></div>
+</section>
+
+<!-- ══════════════════════════ EDITOR ═════════════════════════════ -->
+<main id="editor-panel">
+  <div id="empty-state">
+    <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+    <p>Select a note or create a new one</p>
+  </div>
+
+  <div id="editor-content" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+    <div id="editor-toolbar">
+      <input id="editor-title" type="text" placeholder="Title" oninput="onFieldChange()">
+      <button id="star-btn" onclick="toggleFav()" title="Favourite">☆</button>
+      <button id="delete-btn" onclick="deleteNote()" title="Delete note">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+      </button>
+    </div>
+
+    <div id="editor-body">
+      <div id="editor-ref-section">
+        <div class="ref-label">Scripture Reference</div>
+        <div id="ref-dropdowns">
+          <select id="sel-chapter" class="ref-select" onchange="onChapterChange()">
+            <option value="">Chapter</option>
+          </select>
+          <select id="sel-verse-from" class="ref-select" onchange="onVerseFromChange()">
+            <option value="">Verse</option>
+          </select>
+          <span style="font-size:13px;color:#8e8e93;">to</span>
+          <select id="sel-verse-to" class="ref-select" onchange="onFieldChange()">
+            <option value="">Verse</option>
+          </select>
+        </div>
+        <div id="ref-display"></div>
+      </div>
+
+      <div id="editor-themes-section">
+        <div class="ref-label">Themes</div>
+        <div id="theme-pills"></div>
+      </div>
+
+      <div id="modified-date"></div>
+
+      <textarea id="editor-textarea" placeholder="Your notes…" oninput="onFieldChange()"></textarea>
+    </div>
+  </div>
+</main>
+
+<script>
+// ══════════════════════════════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════════════════════════════
+
+const STORAGE_KEY = 'bible_notes_v1';
+
+const OT_BOOKS = [
+  'Genesis','Exodus','Leviticus','Numbers','Deuteronomy','Joshua','Judges','Ruth',
+  '1 Samuel','2 Samuel','1 Kings','2 Kings','1 Chronicles','2 Chronicles','Ezra',
+  'Nehemiah','Esther','Job','Psalms','Proverbs','Ecclesiastes','Song of Solomon',
+  'Isaiah','Jeremiah','Lamentations','Ezekiel','Daniel','Hosea','Joel','Amos',
+  'Obadiah','Jonah','Micah','Nahum','Habakkuk','Zephaniah','Haggai','Zechariah','Malachi'
+];
+
+const NT_BOOKS = [
+  'Matthew','Mark','Luke','John','Acts','Romans','1 Corinthians','2 Corinthians',
+  'Galatians','Ephesians','Philippians','Colossians','1 Thessalonians','2 Thessalonians',
+  '1 Timothy','2 Timothy','Titus','Philemon','Hebrews','James','1 Peter','2 Peter',
+  '1 John','2 John','3 John','Jude','Revelation'
+];
+
+const ALL_BOOKS = [...OT_BOOKS, ...NT_BOOKS];
+
+// Verse counts per chapter for every book
+const VERSE_DATA = {
+  'Genesis':[31,25,24,26,32,22,24,22,29,32,32,20,18,24,21,16,27,33,38,18,34,24,20,67,34,35,46,22,35,43,55,32,20,31,29,43,36,30,23,23,57,38,34,34,28,34,31,22,33,26],
+  'Exodus':[22,25,22,31,23,30,25,32,35,29,10,51,22,31,27,36,16,27,25,26,36,31,33,18,40,37,21,43,46,38,18,35,23,35,35,38,29,31,43,38],
+  'Leviticus':[17,16,17,35,19,30,38,36,24,20,47,8,59,57,33,34,16,30,24,16,30,24,34,54,34,51],
+  'Numbers':[54,34,51,49,31,27,89,26,23,36,35,16,33,45,41,50,13,32,22,29,35,41,30,25,18,65,23,31,40,16,54,42,56,29,34,13],
+  'Deuteronomy':[46,37,29,49,33,25,26,20,29,22,32,32,18,29,23,22,20,22,21,20,23,30,25,22,19,19,26,68,29,20,30,52,29,12],
+  'Joshua':[18,24,17,24,15,27,26,35,27,43,23,24,33,15,63,10,18,28,51,9,45,34,16,33],
+  'Judges':[36,23,31,24,31,40,25,35,57,18,40,15,25,20,20,31,13,31,30,48,25],
+  'Ruth':[22,23,18,22],
+  '1 Samuel':[28,36,21,22,12,21,17,22,27,27,15,25,23,52,35,23,58,30,24,42,15,23,29,22,44,25,12,25,11,31,13],
+  '2 Samuel':[27,32,39,12,25,23,29,18,13,19,27,31,39,33,37,23,29,33,43,26,22,51,39,25],
+  '1 Kings':[53,46,28,34,18,38,51,66,28,29,43,33,34,31,34,34,24,46,21,43,29,53],
+  '2 Kings':[18,25,27,44,27,33,20,29,37,36,21,21,25,29,38,20,41,37,37,21,26,20,37,20,30],
+  '1 Chronicles':[54,55,24,43,26,81,40,40,44,14,47,40,14,17,29,43,27,17,19,8,30,19,32,31,31,32,34,21,30],
+  '2 Chronicles':[17,18,17,22,14,42,22,18,31,19,23,16,22,15,19,14,19,34,11,37,20,12,21,27,28,23,9,27,36,27,21,33,25,33,27,23],
+  'Ezra':[11,70,13,24,17,22,28,36,15,44],
+  'Nehemiah':[11,20,32,23,19,19,73,18,38,39,36,47,31],
+  'Esther':[22,23,15,17,14,14,10,17,32,3],
+  'Job':[22,13,26,21,27,30,21,22,35,22,20,25,28,22,35,22,16,21,29,29,34,30,17,25,6,14,23,28,25,31,40,22,33,37,16,33,24,41,30,24,34,17],
+  'Psalms':[6,12,8,8,12,10,17,9,20,18,7,8,6,7,5,11,15,50,14,9,13,31,6,10,22,12,14,9,11,12,24,11,22,22,28,12,40,22,13,17,13,11,5,20,28,14,9,35,12,15,17,10,39,17,17,6,14,9,14,9,24,32,25,24,10,22,26,24,22,40,43,54,59,38,27,50,43,46,36,36,61,38,51,16,58,48,44,52,49,43,41,52,48,47,44,47,53,44,78,28,52,40,14,9,45,35,27,38,10,50,22,66,11,20,64,10,51,4,43,13,31,17,50,6,22,52,17,19,7,57,35,6,43,35,6,7,19,37,6,48,23,11,13,12,39,13,25,11,22,25,8,22,24,22,10],
+  'Proverbs':[33,22,35,27,23,35,27,36,18,32,31,28,25,35,33,33,28,24,29,30,31,29,35,34,28,28,27,28,27,33,31],
+  'Ecclesiastes':[18,26,22,16,20,12,29,17,18,20,10,14],
+  'Song of Solomon':[17,17,11,16,16,13,13,14],
+  'Isaiah':[31,22,26,6,30,13,25,22,21,34,16,6,22,32,9,14,14,7,25,6,17,25,18,23,12,21,13,29,24,33,9,20,24,17,10,22,38,22,8,31,29,25,28,28,25,13,15,22,26,11,23,15,12,17,13,12,21,14,21,22,11,12,19,12,25,24],
+  'Jeremiah':[19,37,25,31,31,30,34,22,26,25,23,17,27,22,21,21,27,23,15,18,14,30,40,10,38,24,22,17,32,24,40,44,26,22,19,32,21,28,18,16,18,22,13,30,5,28,7,47,39,46,64,34],
+  'Lamentations':[22,22,66,22,22],
+  'Ezekiel':[28,10,27,17,17,14,27,18,11,22,25,28,23,23,8,63,24,32,14,49,32,31,49,27,17,21,36,26,21,26,18,32,33,31,15,38,28,23,29,49,26,20,27,31,25,24,23,35],
+  'Daniel':[21,49,30,37,31,28,28,27,27,21,45,13],
+  'Hosea':[11,23,5,19,15,11,16,14,17,15,12,14,16,9],
+  'Joel':[20,32,21],
+  'Amos':[15,16,15,13,27,14,17,14,15],
+  'Obadiah':[21],
+  'Jonah':[17,10,10,11],
+  'Micah':[16,13,12,13,15,16,20],
+  'Nahum':[15,13,19],
+  'Habakkuk':[17,20,19],
+  'Zephaniah':[18,15,20],
+  'Haggai':[15,23],
+  'Zechariah':[21,13,10,14,11,15,14,23,17,12,17,14,9,21],
+  'Malachi':[14,17,18,6],
+  'Matthew':[25,23,17,25,48,34,29,34,38,42,30,50,58,36,39,28,27,35,30,34,46,46,39,51,46,75,66,20],
+  'Mark':[45,28,35,41,43,56,37,38,50,52,33,44,37,72,47,20],
+  'Luke':[80,52,38,44,39,49,50,56,62,42,54,59,35,35,32,31,37,43,48,47,38,71,56,53],
+  'John':[51,25,36,54,47,71,53,59,41,42,57,50,38,31,27,33,26,40,42,31,25],
+  'Acts':[26,47,26,37,42,15,60,40,43,48,30,25,52,28,41,40,34,28,41,38,40,30,35,27,27,32,44,31],
+  'Romans':[32,29,31,25,21,23,25,39,33,21,36,21,14,23,33,27],
+  '1 Corinthians':[31,16,23,21,13,20,40,13,27,33,34,31,13,40,58,24],
+  '2 Corinthians':[24,17,18,18,21,18,16,24,15,18,33,21,14],
+  'Galatians':[24,21,29,31,26,18],
+  'Ephesians':[23,22,21,32,33,30],
+  'Philippians':[30,30,21,23],
+  'Colossians':[29,23,25,18],
+  '1 Thessalonians':[10,20,13,18,28],
+  '2 Thessalonians':[12,17,18],
+  '1 Timothy':[20,15,16,16,25,21],
+  '2 Timothy':[18,26,17,22],
+  'Titus':[16,15,15],
+  'Philemon':[25],
+  'Hebrews':[14,18,19,16,14,20,28,13,28,39,40,29,25],
+  'James':[27,26,18,17,20],
+  '1 Peter':[25,25,22,19,14],
+  '2 Peter':[21,22,18],
+  '1 John':[10,29,24,21,21],
+  '2 John':[13],
+  '3 John':[14],
+  'Jude':[25],
+  'Revelation':[20,29,22,11,14,17,17,13,21,11,19,17,18,20,8,21,18,24,21,15,27,21]
+};
+
+const THEMES = ['Faith','Grace','Prophecy','Prayer','Salvation','Wisdom','Love','Justice','Redemption','Hope','Covenant','Worship'];
+
+const THEME_COLOURS = {
+  Faith:      { bg:'#E8F4FD', text:'#2980b9' },
+  Grace:      { bg:'#FEF9E7', text:'#d4ac0d' },
+  Prophecy:   { bg:'#F4ECF7', text:'#8e44ad' },
+  Prayer:     { bg:'#E8F8F5', text:'#1e8449' },
+  Salvation:  { bg:'#FDEDEC', text:'#cb4335' },
+  Wisdom:     { bg:'#FEF5E7', text:'#ca6f1e' },
+  Love:       { bg:'#FDFEFE', text:'#e74c3c' },
+  Justice:    { bg:'#EBF5FB', text:'#1a5276' },
+  Redemption: { bg:'#E9F7EF', text:'#1d6a39' },
+  Hope:       { bg:'#F9EBEA', text:'#a04000' },
+  Covenant:   { bg:'#F0F3F4', text:'#2e4053' },
+  Worship:    { bg:'#FDF2F8', text:'#a93226' }
+};
+
+// ══════════════════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════════════════
+
+let notes = [];
+let currentView = 'books';         // 'books' | 'themes' | 'favourites'
+let selectedBook = OT_BOOKS[0];    // for Books view
+let selectedTheme = null;          // for Themes view
+let selectedNoteId = null;
+let searchQuery = '';
+let saveTimer = null;
+
+// ══════════════════════════════════════════════════════════════════
+//  PERSISTENCE
+// ══════════════════════════════════════════════════════════════════
+
+function loadNotes() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    notes = raw ? JSON.parse(raw) : [];
+  } catch(e) { notes = []; }
+}
+
+function saveNotes() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+}
+
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveNotes, 350);
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════════════════════════════
+
+function uid() {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+    return crypto.randomUUID();
+  }
+  return Date.now().toString(36) + Math.random().toString(36).slice(2);
+}
+
+function formatDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return d.toLocaleDateString(undefined, { month:'short', day:'numeric', year:'numeric' });
+}
+
+function buildRefString(book, chapter, verseFrom, verseTo) {
+  if (!chapter) return '';
+  let ref = `${book} ${chapter}`;
+  if (verseFrom) {
+    ref += `:${verseFrom}`;
+    if (verseTo && verseTo !== verseFrom) ref += `–${verseTo}`;
+  }
+  return ref;
+}
+
+function notesForCurrentView() {
+  let list;
+  if (currentView === 'books') {
+    list = notes.filter(n => n.book === selectedBook);
+  } else if (currentView === 'themes') {
+    list = selectedTheme ? notes.filter(n => n.themes && n.themes.includes(selectedTheme)) : notes;
+  } else {
+    list = notes.filter(n => n.favourite);
+  }
+  if (searchQuery) {
+    const q = searchQuery.toLowerCase();
+    list = list.filter(n =>
+      (n.title || '').toLowerCase().includes(q) ||
+      (n.body || '').toLowerCase().includes(q)
+    );
+  }
+  return list.sort((a, b) => new Date(b.modified) - new Date(a.modified));
+}
+
+function countForBook(book) {
+  return notes.filter(n => n.book === book).length;
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  SIDEBAR RENDERING
+// ══════════════════════════════════════════════════════════════════
+
+function renderSidebar() {
+  renderBookList('ot-list', OT_BOOKS);
+  renderBookList('nt-list', NT_BOOKS);
+  renderThemeNav();
+}
+
+function renderBookList(containerId, books) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = '';
+  books.forEach(book => {
+    const div = document.createElement('div');
+    div.className = 'book-item' + (currentView === 'books' && selectedBook === book ? ' active' : '');
+    div.innerHTML = `<span>${book}</span>`;
+    const count = countForBook(book);
+    if (count > 0) {
+      const badge = document.createElement('span');
+      badge.className = 'count-badge';
+      badge.textContent = count;
+      div.appendChild(badge);
+    }
+    div.addEventListener('click', () => selectBook(book));
+    el.appendChild(div);
+  });
+}
+
+function renderThemeNav() {
+  const el = document.getElementById('theme-nav-list');
+  el.innerHTML = '';
+  THEMES.forEach(theme => {
+    const div = document.createElement('div');
+    div.className = 'book-item' + (currentView === 'themes' && selectedTheme === theme ? ' active' : '');
+    div.innerHTML = `<span>${theme}</span>`;
+    const count = notes.filter(n => n.themes && n.themes.includes(theme)).length;
+    if (count > 0) {
+      const badge = document.createElement('span');
+      badge.className = 'count-badge';
+      badge.textContent = count;
+      div.appendChild(badge);
+    }
+    div.addEventListener('click', () => selectTheme(theme));
+    el.appendChild(div);
+  });
+}
+
+function toggleSection(section) {
+  const list = document.getElementById(section + '-list');
+  const header = list.previousElementSibling;
+  list.classList.toggle('collapsed');
+  header.classList.toggle('collapsed');
+  const expanded = !header.classList.contains('collapsed');
+  header.setAttribute('aria-expanded', expanded);
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  NOTE LIST RENDERING
+// ══════════════════════════════════════════════════════════════════
+
+function renderNoteList() {
+  const listEl = document.getElementById('notes-list');
+  const visible = notesForCurrentView();
+  listEl.innerHTML = '';
+
+  visible.forEach(note => {
+    const div = document.createElement('div');
+    div.className = 'note-item' + (note.id === selectedNoteId ? ' active' : '');
+
+    const ref = buildRefString(note.book, note.chapter, note.verseFrom, note.verseTo);
+    const showBook = (currentView === 'themes' || currentView === 'favourites');
+
+    let html = `<div class="note-item-title">`;
+    if (note.favourite) html += `<span class="note-star-inline">★</span>`;
+    html += `<span>${note.title || 'Untitled'}</span></div>`;
+    html += `<div class="note-item-meta">${formatDate(note.modified)}</div>`;
+    if (showBook) html += `<div class="note-item-book">${note.book}</div>`;
+    if (ref) html += `<div class="note-item-ref">${ref}</div>`;
+    if (note.body) html += `<div class="note-item-body">${note.body.substring(0,80)}</div>`;
+
+    if (note.themes && note.themes.length > 0) {
+      html += `<div class="note-item-pills">`;
+      note.themes.forEach(t => {
+        const c = THEME_COLOURS[t] || { bg:'#e5e5ea', text:'#3a3a3c' };
+        html += `<span class="pill-small" style="background:${c.bg};color:${c.text}">${t}</span>`;
+      });
+      html += `</div>`;
+    }
+
+    div.innerHTML = html;
+    div.addEventListener('click', () => selectNote(note.id));
+    listEl.appendChild(div);
+  });
+}
+
+function updateListTitle() {
+  const el = document.getElementById('list-title');
+  if (currentView === 'books') el.textContent = selectedBook;
+  else if (currentView === 'themes') el.textContent = selectedTheme || 'All Themes';
+  else el.textContent = 'Favourites';
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  EDITOR
+// ══════════════════════════════════════════════════════════════════
+
+function renderEditor() {
+  const note = notes.find(n => n.id === selectedNoteId);
+  const empty = document.getElementById('empty-state');
+  const content = document.getElementById('editor-content');
+
+  if (!note) {
+    empty.style.display = 'flex';
+    content.style.display = 'none';
+    return;
+  }
+
+  empty.style.display = 'none';
+  content.style.display = 'flex';
+
+  document.getElementById('editor-title').value = note.title || '';
+  document.getElementById('editor-textarea').value = note.body || '';
+  document.getElementById('modified-date').textContent = note.modified ? 'Modified ' + formatDate(note.modified) : '';
+
+  const starBtn = document.getElementById('star-btn');
+  starBtn.textContent = note.favourite ? '★' : '☆';
+  starBtn.classList.toggle('active', !!note.favourite);
+
+  populateChapterDropdown(note.book, note.chapter);
+  populateVerseDropdown('sel-verse-from', note.book, note.chapter, note.verseFrom);
+  populateVerseToDropdown(note.book, note.chapter, note.verseFrom, note.verseTo);
+
+  updateRefDisplay(note);
+  renderThemePills(note);
+}
+
+function populateChapterDropdown(book, selectedChapter) {
+  const sel = document.getElementById('sel-chapter');
+  const chapters = VERSE_DATA[book] || [];
+  sel.innerHTML = '<option value="">Chapter</option>';
+  chapters.forEach((_, i) => {
+    const opt = document.createElement('option');
+    opt.value = i + 1;
+    opt.textContent = `Chapter ${i + 1}`;
+    if ((i + 1) === Number(selectedChapter)) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+function populateVerseDropdown(selId, book, chapter, selectedVerse) {
+  const sel = document.getElementById(selId);
+  sel.innerHTML = '<option value="">Verse</option>';
+  if (!chapter) return;
+  const chapters = VERSE_DATA[book] || [];
+  const verseCount = chapters[Number(chapter) - 1] || 0;
+  for (let v = 1; v <= verseCount; v++) {
+    const opt = document.createElement('option');
+    opt.value = v;
+    opt.textContent = v;
+    if (v === Number(selectedVerse)) opt.selected = true;
+    sel.appendChild(opt);
+  }
+}
+
+function populateVerseToDropdown(book, chapter, verseFrom, verseTo) {
+  const sel = document.getElementById('sel-verse-to');
+  sel.innerHTML = '<option value="">Verse</option>';
+  if (!chapter) return;
+  const chapters = VERSE_DATA[book] || [];
+  const verseCount = chapters[Number(chapter) - 1] || 0;
+  const startAt = verseFrom ? Number(verseFrom) : 1;
+  for (let v = startAt; v <= verseCount; v++) {
+    const opt = document.createElement('option');
+    opt.value = v;
+    opt.textContent = v;
+    if (v === Number(verseTo)) opt.selected = true;
+    sel.appendChild(opt);
+  }
+}
+
+function updateRefDisplay(note) {
+  const ref = buildRefString(note.book, note.chapter, note.verseFrom, note.verseTo);
+  document.getElementById('ref-display').textContent = ref;
+}
+
+function renderThemePills(note) {
+  const container = document.getElementById('theme-pills');
+  container.innerHTML = '';
+  THEMES.forEach(theme => {
+    const c = THEME_COLOURS[theme] || { bg:'#e5e5ea', text:'#3a3a3c' };
+    const active = note.themes && note.themes.includes(theme);
+    const span = document.createElement('span');
+    span.className = 'theme-pill' + (active ? '' : ' inactive');
+    span.style.background = c.bg;
+    span.style.color = c.text;
+    span.style.borderColor = active ? c.text : 'transparent';
+    span.textContent = theme;
+    span.addEventListener('click', () => toggleTheme(theme));
+    container.appendChild(span);
+  });
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  VIEW / SELECTION ACTIONS
+// ══════════════════════════════════════════════════════════════════
+
+function switchView(view) {
+  currentView = view;
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.nav-btn[data-view="${view}"]`).classList.add('active');
+
+  document.getElementById('view-books').style.display = view === 'books' ? '' : 'none';
+  document.getElementById('view-themes').style.display = view === 'themes' ? '' : 'none';
+  document.getElementById('view-favourites').style.display = view === 'favourites' ? '' : 'none';
+
+  selectedNoteId = null;
+  updateListTitle();
+  renderNoteList();
+  renderEditor();
+  renderSidebar();
+}
+
+function selectBook(book) {
+  if (currentView !== 'books') { currentView = 'books'; }
+  selectedBook = book;
+  selectedNoteId = null;
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector('.nav-btn[data-view="books"]').classList.add('active');
+  document.getElementById('view-books').style.display = '';
+  document.getElementById('view-themes').style.display = 'none';
+  document.getElementById('view-favourites').style.display = 'none';
+  renderSidebar();
+  updateListTitle();
+  renderNoteList();
+  renderEditor();
+}
+
+function selectTheme(theme) {
+  selectedTheme = theme;
+  selectedNoteId = null;
+  renderThemeNav();
+  updateListTitle();
+  renderNoteList();
+  renderEditor();
+}
+
+function selectNote(id) {
+  selectedNoteId = id;
+  renderNoteList();
+  renderEditor();
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  NOTE CRUD
+// ══════════════════════════════════════════════════════════════════
+
+function newNote() {
+  const book = currentView === 'books' ? selectedBook : OT_BOOKS[0];
+  const note = {
+    id: uid(),
+    book,
+    title: '',
+    body: '',
+    chapter: '',
+    verseFrom: '',
+    verseTo: '',
+    themes: [],
+    favourite: false,
+    modified: new Date().toISOString()
+  };
+  notes.unshift(note);
+  saveNotes();
+  selectBook(book);
+  selectedNoteId = note.id;
+  renderNoteList();
+  renderEditor();
+  document.getElementById('editor-title').focus();
+}
+
+function deleteNote() {
+  if (!selectedNoteId) return;
+  if (!confirm('Delete this note?')) return;
+  notes = notes.filter(n => n.id !== selectedNoteId);
+  selectedNoteId = null;
+  saveNotes();
+  renderSidebar();
+  renderNoteList();
+  renderEditor();
+}
+
+function toggleFav() {
+  const note = notes.find(n => n.id === selectedNoteId);
+  if (!note) return;
+  note.favourite = !note.favourite;
+  note.modified = new Date().toISOString();
+  saveNotes();
+  renderSidebar();
+  renderNoteList();
+  renderEditor();
+}
+
+function toggleTheme(theme) {
+  const note = notes.find(n => n.id === selectedNoteId);
+  if (!note) return;
+  if (!note.themes) note.themes = [];
+  const idx = note.themes.indexOf(theme);
+  if (idx >= 0) note.themes.splice(idx, 1);
+  else note.themes.push(theme);
+  note.modified = new Date().toISOString();
+  scheduleSave();
+  renderSidebar();
+  renderNoteList();
+  renderThemePills(note);
+  updateRefDisplay(note);
+  document.getElementById('modified-date').textContent = 'Modified ' + formatDate(note.modified);
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  FIELD CHANGE HANDLERS
+// ══════════════════════════════════════════════════════════════════
+
+function onFieldChange() {
+  const note = notes.find(n => n.id === selectedNoteId);
+  if (!note) return;
+  note.title = document.getElementById('editor-title').value;
+  note.body = document.getElementById('editor-textarea').value;
+  note.chapter = document.getElementById('sel-chapter').value;
+  note.verseFrom = document.getElementById('sel-verse-from').value;
+  note.verseTo = document.getElementById('sel-verse-to').value;
+  note.modified = new Date().toISOString();
+  document.getElementById('modified-date').textContent = 'Modified ' + formatDate(note.modified);
+  updateRefDisplay(note);
+  scheduleSave();
+  renderNoteList();
+}
+
+function onChapterChange() {
+  const note = notes.find(n => n.id === selectedNoteId);
+  if (!note) return;
+  const chapter = document.getElementById('sel-chapter').value;
+  note.chapter = chapter;
+  note.verseFrom = '';
+  note.verseTo = '';
+  note.modified = new Date().toISOString();
+  populateVerseDropdown('sel-verse-from', note.book, chapter, '');
+  populateVerseToDropdown(note.book, chapter, '', '');
+  updateRefDisplay(note);
+  document.getElementById('modified-date').textContent = 'Modified ' + formatDate(note.modified);
+  scheduleSave();
+  renderNoteList();
+}
+
+function onVerseFromChange() {
+  const note = notes.find(n => n.id === selectedNoteId);
+  if (!note) return;
+  const chapter = document.getElementById('sel-chapter').value;
+  const verseFrom = document.getElementById('sel-verse-from').value;
+  note.verseFrom = verseFrom;
+  note.verseTo = verseFrom; // reset to-verse when from changes
+  note.modified = new Date().toISOString();
+  populateVerseToDropdown(note.book, chapter, verseFrom, verseFrom);
+  updateRefDisplay(note);
+  document.getElementById('modified-date').textContent = 'Modified ' + formatDate(note.modified);
+  scheduleSave();
+  renderNoteList();
+}
+
+function onSearch() {
+  searchQuery = document.getElementById('search-input').value;
+  renderNoteList();
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════════════════
+
+function init() {
+  loadNotes();
+  renderSidebar();
+  updateListTitle();
+  renderNoteList();
+  renderEditor();
+}
+
+init();
+</script>
+</body>
+</html>
