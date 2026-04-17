@@ -434,13 +434,13 @@
   <div id="sidebar-scroll">
     <!-- Books view -->
     <div id="view-books">
-      <div class="section-header" onclick="toggleSection('ot')">
-        <span class="chevron">▾</span> Old Testament
+      <div class="section-header" onclick="toggleSection('ot')" role="button" aria-expanded="true" aria-controls="ot-list">
+        <span class="chevron" aria-hidden="true">▾</span> Old Testament
       </div>
       <div class="book-list" id="ot-list"></div>
 
-      <div class="section-header" style="margin-top:4px" onclick="toggleSection('nt')">
-        <span class="chevron">▾</span> New Testament
+      <div class="section-header" style="margin-top:4px" onclick="toggleSection('nt')" role="button" aria-expanded="true" aria-controls="nt-list">
+        <span class="chevron" aria-hidden="true">▾</span> New Testament
       </div>
       <div class="book-list" id="nt-list"></div>
     </div>
@@ -666,6 +666,9 @@ function scheduleSave() {
 // ══════════════════════════════════════════════════════════════════
 
 function uid() {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+    return crypto.randomUUID();
+  }
   return Date.now().toString(36) + Math.random().toString(36).slice(2);
 }
 
@@ -761,6 +764,8 @@ function toggleSection(section) {
   const header = list.previousElementSibling;
   list.classList.toggle('collapsed');
   header.classList.toggle('collapsed');
+  const expanded = !header.classList.contains('collapsed');
+  header.setAttribute('aria-expanded', expanded);
 }
 
 // ══════════════════════════════════════════════════════════════════
@@ -979,11 +984,8 @@ function newNote() {
   };
   notes.unshift(note);
   saveNotes();
-  if (currentView !== 'books') {
-    selectBook(book);
-  }
+  selectBook(book);
   selectedNoteId = note.id;
-  renderSidebar();
   renderNoteList();
   renderEditor();
   document.getElementById('editor-title').focus();
